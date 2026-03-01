@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Scholar Pro | Study Ecosystem</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b0e14;
+            --card: #161b22;
+            --card-hover: #1c2128;
+            --accent: #00f2a6;
+            --accent-glow: rgba(0, 242, 166, 0.3);
+            --danger: #ff4b4b;
+            --text-p: #94a3b8;
+            --text-h: #ffffff;
+            --nav-bg: rgba(22, 27, 34, 0.8);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            color: var(--text-h);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            padding-bottom: 100px;
+        }
+
+        /* --- UI UTILITIES --- */
+        .glass { background: var(--nav-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.05); }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .btn-icon { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-p); }
+        
+        /* --- HEADER & STATS --- */
+        .app-container { padding: 20px; max-width: 600px; margin: 0 auto; }
+        
+        .header-section { margin-bottom: 30px; animation: fadeIn 0.8s ease; }
+        .date-chip { color: var(--text-p); font-size: 0.85rem; font-weight: 500; letter-spacing: 0.5px; }
+        .user-greeting { font-size: 1.8rem; font-weight: 800; margin: 8px 0; }
+        .subject-badge { background: var(--accent); color: #000; padding: 4px 14px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; }
+
+        .main-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; }
+        .stat-box { 
+            background: var(--card); 
+            padding: 20px; 
+            border-radius: 24px; 
+            border: 1px solid rgba(255,255,255,0.03);
+            transition: var(--transition);
+        }
+        .stat-box:active { transform: scale(0.96); }
+        .stat-label { color: var(--text-p); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+        .stat-num { font-size: 1.6rem; font-weight: 700; margin-top: 8px; display: block; }
+        .stat-num span { font-size: 0.9rem; color: var(--text-p); font-weight: 400; }
+
+        /* --- SUBJECT CARDS --- */
+        .section-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 20px; color: var(--text-h); }
+        .subject-card {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+        .subject-card:hover { background: var(--card-hover); border-color: var(--accent); }
+        .icon-box { width: 54px; height: 54px; background: #1c2533; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+        .progress-container { flex: 1; }
+        .progress-bar-bg { height: 6px; background: #2d333b; border-radius: 10px; margin-top: 8px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: var(--accent); border-radius: 10px; width: 0%; transition: width 1s ease-out; box-shadow: 0 0 10px var(--accent-glow); }
+
+        /* --- TIMER VIEW --- */
+        .timer-ui { text-align: center; padding: 40px 0; }
+        .circle-timer {
+            width: 250px; height: 250px; border-radius: 50%; border: 8px solid #1c2533;
+            margin: 0 auto 40px; display: flex; flex-direction: column; justify-content: center;
+            position: relative; transition: var(--transition);
+        }
+        .circle-timer.active { border-color: var(--accent); box-shadow: 0 0 30px var(--accent-glow); }
+        .time-display { font-size: 3.5rem; font-weight: 800; color: var(--text-h); }
+        
+        /* --- NAVIGATION --- */
+        .bottom-nav {
+            position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 400px; height: 70px; border-radius: 25px;
+            display: flex; justify-content: space-around; align-items: center; z-index: 1000;
+        }
+        .nav-btn {
+            width: 50px; height: 50px; border-radius: 15px; display: flex;
+            align-items: center; justify-content: center; color: var(--text-p);
+            transition: var(--transition); font-size: 1.3rem;
+        }
+        .nav-btn.active { color: var(--accent); background: rgba(0, 242, 166, 0.1); }
+
+        /* --- MUSIC PLAYER --- */
+        .music-card {
+            background: linear-gradient(135deg, #1c2533 0%, #0b0e14 100%);
+            padding: 20px; border-radius: 24px; margin-top: 20px;
+            display: flex; align-items: center; gap: 15px;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .view { display: none; animation: fadeIn 0.4s ease-out; }
+        .view.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <section id="home" class="view active">
+            <div class="header-section flex-between">
+                <div>
+                    <div class="date-chip" id="current-date">FRIDAY, FEB 13</div>
+                    <h1 class="user-greeting">Hi, Scholar</h1>
+                </div>
+                <div class="subject-badge" id="sub-count-badge">0 Subjects</div>
+            </div>
+
+            <div class="main-stats">
+                <div class="stat-box">
+                    <span class="stat-label">Total Focus</span>
+                    <span class="stat-num" id="stat-focus">0<span>m</span></span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Efficiency</span>
+                    <span class="stat-num" id="stat-eff">0<span>%</span></span>
+                </div>
+            </div>
+
+            <h2 class="section-title">Curriculum</h2>
+            <div id="subject-list-container">
+                </div>
+        </section>
+
+        <section id="timer-view" class="view">
+            <h1 class="user-greeting">Deep Focus</h1>
+            <div class="timer-ui">
+                <div class="circle-timer" id="timer-circle">
+                    <div class="stat-label">Session</div>
+                    <div class="time-display" id="display-time">25:00</div>
+                </div>
+                <div class="flex-between" style="max-width: 300px; margin: 0 auto; gap: 20px;">
+                    <button class="stat-box" style="flex:1; background: var(--accent); color: #000; font-weight:800;" onclick="toggleTimer()" id="timer-main-btn">START</button>
+                    <button class="stat-box" style="flex:1;" onclick="resetTimer()">RESET</button>
+                </div>
+            </div>
+
+            <div class="music-card">
+                <div class="icon-box">🎵</div>
+                <div style="flex:1">
+                    <div style="font-weight:700">Lo-fi Study Beats</div>
+                    <div class="stat-label">Recommended for focus</div>
+                </div>
+                <button class="btn-icon" onclick="toggleMusic()">▶️</button>
+            </div>
+        </section>
+
+        <section id="add-view" class="view">
+            <h1 class="user-greeting">New Subject</h1>
+            <div class="stat-box" style="margin-top: 20px;">
+                <label class="stat-label">Subject Name</label>
+                <input type="text" id="in-name" placeholder="e.g. Quantum Physics" style="width:100%; background:none; border:none; border-bottom:1px solid #333; color:white; padding:10px 0; margin-bottom:20px; outline:none;">
+                
+                <label class="stat-label">Total Modules</label>
+                <input type="number" id="in-mods" placeholder="e.g. 12" style="width:100%; background:none; border:none; border-bottom:1px solid #333; color:white; padding:10px 0; outline:none;">
+                
+                <button class="stat-box" style="width:100%; margin-top:30px; background:var(--accent); color:#000; font-weight:800;" onclick="createNewSubject()">SAVE SUBJECT</button>
+            </div>
+        </section>
+
+        <section id="settings-view" class="view">
+            <h1 class="user-greeting">Settings</h1>
+            <div class="stat-box" onclick="clearData()" style="border-color: var(--danger); margin-top:20px;">
+                <span class="stat-label" style="color: var(--danger);">Danger Zone</span>
+                <span class="stat-num" style="font-size:1.1rem">Reset All Data</span>
+            </div>
+        </section>
+
+    </div>
+
+    <nav class="bottom-nav glass">
+        <div class="nav-btn active" onclick="nav('home', this)">🏠</div>
+        <div class="nav-btn" onclick="nav('timer-view', this)">⏱️</div>
+        <div class="nav-btn" onclick="nav('add-view', this)">➕</div>
+        <div class="nav-btn" onclick="nav('settings-view', this)">⚙️</div>
+    </nav>
+
+    <audio id="study-audio" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+
+    <script>
+        /* SCHOLAR ENGINE v2.0 
+           Handles Data Persistence, UI Rendering, and Logic
+        */
+
+        let state = {
+            subjects: JSON.parse(localStorage.getItem('sch_subs')) || [],
+            focusTime: parseInt(localStorage.getItem('sch_focus')) || 0,
+            timerActive: false,
+            timeLeft: 1500,
+            timerRef: null
+        };
+
+        // --- CORE FUNCTIONS ---
+
+        function init() {
+            renderSubjects();
+            updateStats();
+            document.getElementById('current-date').innerText = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase();
+        }
+
+        function nav(viewId, el) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            el.classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function renderSubjects() {
+            const container = document.getElementById('subject-list-container');
+            if (state.subjects.length === 0) {
+                container.innerHTML = `<div class="stat-label" style="text-align:center; padding:40px;">No subjects added yet. Tap + to start.</div>`;
+                return;
+            }
+
+            container.innerHTML = state.subjects.map((s, idx) => `
+                <div class="subject-card">
+                    <div class="icon-box">📚</div>
+                    <div class="progress-container">
+                        <div class="flex-between">
+                            <span style="font-weight:700">${s.name}</span>
+                            <span class="stat-label">${s.completed || 0}/${s.modules}</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: ${((s.completed || 0) / s.modules) * 100}%"></div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('sub-count-badge').innerText = `${state.subjects.length} Subjects`;
+        }
+
+        function createNewSubject() {
+            const name = document.getElementById('in-name').value;
+            const mods = document.getElementById('in-mods').value;
+            
+            if(!name || !mods) return alert("Please fill all fields");
+
+            state.subjects.push({ name, modules: parseInt(mods), completed: 0 });
+            save();
+            renderSubjects();
+            nav('home', document.querySelectorAll('.nav-btn')[0]);
+            
+            // Reset fields
+            document.getElementById('in-name').value = '';
+            document.getElementById('in-mods').value = '';
+        }
+
+        // --- TIMER LOGIC ---
+
+        function toggleTimer() {
+            const btn = document.getElementById('timer-main-btn');
+            const circle = document.getElementById('timer-circle');
+
+            if (state.timerActive) {
+                clearInterval(state.timerRef);
+                state.timerActive = false;
+                btn.innerText = "START";
+                circle.classList.remove('active');
+            } else {
+                state.timerActive = true;
+                btn.innerText = "PAUSE";
+                circle.classList.add('active');
+                state.timerRef = setInterval(() => {
+                    state.timeLeft--;
+                    if (state.timeLeft % 60 === 0) { 
+                        state.focusTime++; 
+                        save();
+                        updateStats();
+                    }
+                    updateTimerDisplay();
+                    if (state.timeLeft <= 0) {
+                        clearInterval(state.timerRef);
+                        alert("Great session! Take a break.");
+                        resetTimer();
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(state.timerRef);
+            state.timerActive = false;
+            state.timeLeft = 1500;
+            updateTimerDisplay();
+            document.getElementById('timer-main-btn').innerText = "START";
+            document.getElementById('timer-circle').classList.remove('active');
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(state.timeLeft / 60);
+            const s = state.timeLeft % 60;
+            document.getElementById('display-time').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+        }
+
+        // --- DATA HELPERS ---
+
+        function save() {
+            localStorage.setItem('sch_subs', JSON.stringify(state.subjects));
+            localStorage.setItem('sch_focus', state.focusTime);
+        }
+
+        function updateStats() {
+            document.getElementById('stat-focus').innerHTML = `${state.focusTime}<span>m</span>`;
+            // Fake efficiency calc based on focus time
+            const eff = state.focusTime > 0 ? Math.min(Math.floor(state.focusTime / 10) + 65, 98) : 0;
+            document.getElementById('stat-eff').innerHTML = `${eff}<span>%</span>`;
+        }
+
+        function toggleMusic() {
+            const audio = document.getElementById('study-audio');
+            audio.paused ? audio.play() : audio.pause();
+        }
+
+        function clearData() {
+            if(confirm("Delete everything?")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
